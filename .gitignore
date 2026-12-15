@@ -1,0 +1,16 @@
+# Node.js bağımlılıkları
+node_modules/
+
+# Ortam değişkenleri ve gizli bilgiler
+.env
+.env.*
+!.env.example
+
+*.log
+
+# Test çıktıları
+coverage/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db

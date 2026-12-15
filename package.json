@@ -1,0 +1,16 @@
+{
+  "name": "taskflow-api",
+  "version": "1.0.0",
+  "description": "Görev ve Proje Yönetim Sistemi REST API",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "node --watch src/app.js"
+  },
+  "author": "İrem Karayel",
+  "license": "UNLICENSED",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}
