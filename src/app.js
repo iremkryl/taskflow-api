@@ -1,4 +1,5 @@
 const express = require("express");
+const taskRoutes = require("./routes/taskRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -15,7 +16,10 @@ app.get("/", (req, res) => {
     });
 });
 
-// Sunucu başlattık
+// Görev yönetimi endpoint'leri
+app.use("/tasks", taskRoutes);
+
+// Sunucuyu başlattık
 app.listen(PORT, () => {
     console.log(`http://localhost:${PORT}`);
 });
