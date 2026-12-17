@@ -1,11 +1,12 @@
 const express = require("express");
 const taskRoutes = require("./routes/taskRoutes");
 const logger = require("./middleware/logger");
+const { notFound, errorHandler } = require("./middleware/errorHandler");
 
 const app = express();
 const PORT = 3000;
 
-// Middleware
+// İstekleri önce kaydedip sonra JSON verisini oku
 app.use(logger);
 app.use(express.json());
 
@@ -21,7 +22,11 @@ app.get("/", (req, res) => {
 // Görev yönetimi endpoint'leri
 app.use("/tasks", taskRoutes);
 
-// Sunucuyu başlattık
+// Eşleşmeyen adresler ve oluşan hatalar en son
+app.use(notFound);
+app.use(errorHandler);
+
+// Sunucuyu başlattık.
 app.listen(PORT, () => {
     console.log(`http://localhost:${PORT}`);
 });

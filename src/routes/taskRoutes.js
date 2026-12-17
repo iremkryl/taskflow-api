@@ -1,21 +1,27 @@
 const express = require("express");
 const taskController = require("../controllers/taskController");
+const validateTaskQuery = require("../middleware/taskQueryValidator");
+
+const {
+    validateTask,
+    validateTaskId
+} = require("../middleware/taskValidator");
 
 const router = express.Router();
 
-// Tüm görevler
-router.get("/", taskController.getAllTasks);
+// Görev listeleme ve sorgulama
+router.get("/", validateTaskQuery, taskController.getAllTasks);
 
-// Belirli bir görevi görüntüleme
-router.get("/:id", taskController.getTaskById);
+// Görev detayı
+router.get("/:id", validateTaskId, taskController.getTaskById);
 
 // Yeni görev
-router.post("/", taskController.createTask);
+router.post("/", validateTask, taskController.createTask);
 
-// Güncelleme
-router.put("/:id", taskController.updateTask);
+// Önce ID, ardından görev bilgileri
+router.put("/:id", validateTaskId, validateTask, taskController.updateTask);
 
-// Silme
-router.delete("/:id", taskController.deleteTask);
+// Görev silme
+router.delete("/:id", validateTaskId, taskController.deleteTask);
 
 module.exports = router;

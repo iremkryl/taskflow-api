@@ -1,84 +1,47 @@
 const taskService = require("../services/taskService");
 
-// Temel görev verisi kontrolü
-function isValidTask(data, isUpdate = false) {
-    if (!data) {
-        return false;
+// Tüm görevler - Sorgu sonuçları
+function getAllTasks(req, res) {
+    const queryResult = taskService.queryTasks(req.taskQuery);
+
+    // Toplam eşleşen görev sayısı
+    res.set("X-Total-Count", String(queryResult.totalCount));
+
+    // Sayfalama bilgileri
+    if (queryResult.pagination) {
+        const { currentPage, pageSize, totalPages } = queryResult.pagination;
+
+        res.set("X-Page", String(currentPage));
+        res.set("X-Limit", String(pageSize));
+        res.set("X-Total-Pages", String(totalPages));
     }
 
-    const requiredFields = [
-        "title",
-        "description",
-        "assignee",
-        "project"
-    ];
-
-    const validPriorities = ["low", "medium", "high"];
-    const validStatuses = ["pending", "in-progress", "completed"];
-
-    const hasRequiredFields = requiredFields.every(
-        field =>
-            typeof data[field] === "string" &&
-            data[field].trim() !== ""
-    );
-
-    const hasValidPriority =
-        validPriorities.includes(data.priority);
-
-    const hasValidStatus =
-        (!isUpdate && data.status === undefined) ||
-        validStatuses.includes(data.status);
-
-    return hasRequiredFields &&
-           hasValidPriority &&
-           hasValidStatus;
+    res.status(200).json(queryResult.tasks);
 }
 
-// Tüm görevleri listeleme
-function getAllTasks(req, res) {
-    const tasks = taskService.getAllTasks();
-
-    res.status(200).json(tasks);
-}
-
-// ID ile görev görüntüleme
+// ID kontrolü middleware tarafında yapılmıştı
 function getTaskById(req, res) {
-    const id = Number(req.params.id);
-    const task = taskService.getTaskById(id);
+    const selectedTask = taskService.getTaskById(req.taskId);
 
-    if (!task) {
+    if (!selectedTask) {
         return res.status(404).json({
             message: "Görev bulunamadı."
         });
     }
 
-    res.status(200).json(task);
+    res.status(200).json(selectedTask);
 }
 
-// Yeni görev oluşturma
+// Yeni görev
 function createTask(req, res) {
-    if (!isValidTask(req.body)) {
-        return res.status(400).json({
-            message: "Görev bilgileri eksik veya geçersiz."
-        });
-    }
+    const createdTask = taskService.createTask(req.body);
 
-    const newTask = taskService.createTask(req.body);
-
-    res.status(201).json(newTask);
+    res.status(201).json(createdTask);
 }
 
-// Mevcut görevi güncelleme
+// Görev bilgilerini güncelle
 function updateTask(req, res) {
-    const id = Number(req.params.id);
-
-    if (!isValidTask(req.body, true)) {
-        return res.status(400).json({
-            message: "Görev bilgileri eksik veya geçersiz."
-        });
-    }
-
-    const updatedTask = taskService.updateTask(id, req.body);
+    const updatedTask = taskService.updateTask(req.taskId, req.body);
 
     if (!updatedTask) {
         return res.status(404).json({
@@ -89,12 +52,11 @@ function updateTask(req, res) {
     res.status(200).json(updatedTask);
 }
 
-// Görev silme
+// Silme
 function deleteTask(req, res) {
-    const id = Number(req.params.id);
-    const isDeleted = taskService.deleteTask(id);
+    const deletionResult = taskService.deleteTask(req.taskId);
 
-    if (!isDeleted) {
+    if (!deletionResult) {
         return res.status(404).json({
             message: "Görev bulunamadı."
         });
