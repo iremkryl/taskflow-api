@@ -1,10 +1,12 @@
 const express = require("express");
 const taskRoutes = require("./routes/taskRoutes");
+const logger = require("./middleware/logger");
 
 const app = express();
 const PORT = 3000;
 
-// middleware
+// Middleware
+app.use(logger);
 app.use(express.json());
 
 // Ana sayfa endpoint'i

@@ -14,3 +14,7 @@ coverage/
 # İşletim sistemi dosyaları
 .DS_Store
 Thumbs.db
+
+# Uygulama tarafından oluşturulan görev verileri
+/data/tasks.json
+/data/tasks.json.tmp

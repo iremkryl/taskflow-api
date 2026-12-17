@@ -1,19 +1,26 @@
-let tasks = []; // Görevlerin geçici olarak saklandığı dizi
-let nextId = 1; // sayac
+const { readData, writeData } = require("../utils/taskStorage");
 
+// Tüm görevleri listeleme
 function getAllTasks() {
-    return tasks;
+    const data = readData();
+
+    return data.tasks;
 }
 
+// ID ile görev bulma
 function getTaskById(id) {
-    return tasks.find(task => task.id === id);
+    const data = readData();
+
+    return data.tasks.find(task => task.id === id);
 }
 
-function createTask(taskData) { // Oluşturma
+// Yeni görev oluşturma
+function createTask(taskData) {
+    const data = readData();
     const now = new Date().toISOString();
 
     const newTask = {
-        id: nextId++,
+        id: data.nextId++,
         title: taskData.title,
         description: taskData.description,
         assignee: taskData.assignee,
@@ -24,13 +31,18 @@ function createTask(taskData) { // Oluşturma
         updatedAt: now
     };
 
-    tasks.push(newTask);
+    data.tasks.push(newTask);
+
+    writeData(data);
 
     return newTask;
 }
 
-function updateTask(id, taskData) { // GÜncelleme
-    const task = getTaskById(id);
+// Mevcut görevi güncelleme
+function updateTask(id, taskData) {
+    const data = readData();
+
+    const task = data.tasks.find(task => task.id === id);
 
     if (!task) {
         return null;
@@ -44,22 +56,30 @@ function updateTask(id, taskData) { // GÜncelleme
     task.status = taskData.status;
     task.updatedAt = new Date().toISOString();
 
+    writeData(data);
+
     return task;
 }
 
-function deleteTask(id) { // Silme
-    const taskIndex = tasks.findIndex(task => task.id === id);
+// Görev silme
+function deleteTask(id) {
+    const data = readData();
+
+    const taskIndex = data.tasks.findIndex(
+        task => task.id === id
+    );
 
     if (taskIndex === -1) {
         return false;
     }
 
-    tasks.splice(taskIndex, 1);
+    data.tasks.splice(taskIndex, 1);
+
+    writeData(data);
 
     return true;
 }
 
-// Fonksiyonları diğer dosyalarda kullanılabilir hale getirme
 module.exports = {
     getAllTasks,
     getTaskById,
