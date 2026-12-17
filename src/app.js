@@ -2,6 +2,7 @@ const express = require("express");
 const taskRoutes = require("./routes/taskRoutes");
 const logger = require("./middleware/logger");
 const { notFound, errorHandler } = require("./middleware/errorHandler");
+const reportRoutes = require("./routes/reportRoutes");
 
 const app = express();
 const PORT = 3000;
@@ -21,6 +22,8 @@ app.get("/", (req, res) => {
 
 // Görev yönetimi endpoint'leri
 app.use("/tasks", taskRoutes);
+// Raporlama endpoint'leri
+app.use("/reports", reportRoutes);
 
 // Eşleşmeyen adresler ve oluşan hatalar en son
 app.use(notFound);
