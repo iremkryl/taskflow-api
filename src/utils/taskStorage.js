@@ -1,9 +1,12 @@
 const fs = require("fs");
 const path = require("path");
 
-// Veri klasörü ve JSON dosyasının konumu
-const DATA_DIR = path.join(__dirname, "../../data");
-const DATA_FILE = path.join(DATA_DIR, "tasks.json");
+// Normal veya geçici veri dosyası
+const DATA_FILE = process.env.TASKFLOW_DATA_FILE
+    ? path.resolve(process.env.TASKFLOW_DATA_FILE)
+    : path.join(__dirname, "../../data/tasks.json");
+
+const DATA_DIR = path.dirname(DATA_FILE);
 
 // Veri dosyasını oluşturma
 function initializeStorage() {

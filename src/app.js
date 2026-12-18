@@ -29,7 +29,10 @@ app.use("/reports", reportRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
-// Sunucuyu başlattık.
-app.listen(PORT, () => {
-    console.log(`http://localhost:${PORT}`);
-});
+// Normal sunucu çalışma modu
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`http://localhost:${PORT}`);
+    });
+}
+module.exports = app;
